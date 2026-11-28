@@ -20,6 +20,7 @@ import MyFormInteraction from './MyFormInteraction.jsx';
 import Navigation from './Navigation.jsx';
 // import Blog from './Blog.jsx';
 import PopupMsg from './Popup.jsx';
+import PageCount from './PageCount.jsx';
 import { PopupProvider, usePopup } from './PopupContext.jsx';
 import { MyFormConextProvider, useMyFormConext } from './MyFormConext.jsx';
 
@@ -39,6 +40,7 @@ function App() {
 
         <AppContent navigate={navigate} navigateTo={navigateTo} />
         <PopupMsg />
+        <PageCount />
 
       </MyFormConextProvider>
     </PopupProvider>
