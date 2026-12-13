@@ -34,19 +34,6 @@ class MainApi {
 		  });
 	}
 
-	handleTokenValidation(JWT) {
-
-		return fetch(`${this._usersApiUrl}/profile/me`, {
-			method: 'GET',
-			credentials: 'include',
-			headers: {
-				"Content-Type": "application/json",
-				"Authorization": `Bearer ${JWT}`
-			}
-		}).then(res => this.error(res));
-
-	}
-
 	handleRegistration(name, pass, email) {
 
 		return fetch(`${this._usersApiUrl}/sign-up`, {
@@ -107,6 +94,15 @@ class MainApi {
 			headers: this._headers
 		}).then(res => this.error(res));
 
+	}
+
+	deleteAccount(confirmation) {
+		return fetch(`${this._usersApiUrl}/profile/me`, {
+			method: 'DELETE',
+			credentials: 'include',
+			headers: this._headers,
+			body: JSON.stringify(confirmation),
+		}).then(res => this.error(res));
 	}
 
 	updateProfile(data) {

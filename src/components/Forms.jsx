@@ -85,13 +85,11 @@ const pageBtnStyle = {
 function Forms({ forms, navigation,
 	isMyForms, isBlog,
 	brewingsById, aromasById, tastesById,
-	delFormById, delBrewsById, delTastesById, delAromasById,
+	delFormById,
 	patchFormById,
 }) {
 
-	const { myForms, removedFormById,
-		removedBrewsById, removedTastesById,
-		removedAromasById
+	const { myForms, removedFormById
 	} = useMyFormConext();
 	const { openPopup } = usePopup();
 	const navigate = useNavigate();
@@ -191,16 +189,13 @@ function Forms({ forms, navigation,
 		if (removedFormById && removed) {
 			setCheckLS(false)
 		}
-	}, [removedFormById, removedAromasById, removedBrewsById, removedTastesById, removed])
+	}, [removedFormById, removed])
 
 	const removeFormFromArrById = (id) => {
 
 		setCheckLS(false)
 		setRemoved(true)
 
-		delBrewsById(id);
-		delTastesById(id);
-		delAromasById(id);
 		delFormById(id);
 
 
