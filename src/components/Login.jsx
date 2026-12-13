@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { vkAuthUrl, returnsToAccountDelete } from '../utils/accountDelete.js';
 import PageMeta from './PageMeta.jsx';
 
 import Header from './Header.jsx'
@@ -8,14 +9,10 @@ import PopupButton from './PopupButton.jsx';
 import { usePopup } from './PopupContext.jsx';
 import { useT } from '../i18n/index.js';
 
-// The locale rides in the query string: this is a top-level navigation out to
-// VK, so the X-Locale header the app sends on fetches is not available, and the
-// backend would otherwise have to guess from Accept-Language.
-const vkAuthUrl = (locale) => `${process.env.REACT_APP_API_URL || '/api'}/auth/vk?locale=${locale}`;
-
 function Login(props) {
 
 	const { openPopup } = usePopup();
+	const returnToDelete = returnsToAccountDelete(useLocation().search);
 	const { t, url, locale } = useT();
 	const [pass, setPass] = useState('')
 	const [email, setEmail] = useState('')
@@ -46,7 +43,7 @@ function Login(props) {
 		props.auth({
 			email: email,
 			password: pass,
-		})
+		}, returnToDelete)
 	}
 
 	return (
@@ -68,7 +65,7 @@ function Login(props) {
 					<button type="submit" className="authorization__submit">{t('auth.signInAction')}</button>
 					<button type="button" className="authorization__submit"
 						style={{ background: 'rgba(0, 119, 255, 0.45)', border: '1px solid rgba(255, 255, 255, 0.35)', margin: '14px 0 0 0' }}
-						onClick={() => { window.location.href = vkAuthUrl(locale); }}>
+						onClick={() => { window.location.href = vkAuthUrl(locale, returnToDelete); }}>
 						{t('auth.signInVk')}
 					</button>
 

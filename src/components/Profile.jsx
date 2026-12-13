@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, {
 	useState,
 	useEffect
@@ -306,6 +307,7 @@ function Profile(props) {
 						buttonName={t('profile.logout')}
 						onClick={handleLogout}
 					/>
+					<Link to={url('/account/delete')}>{t('account.deleteTitle')}</Link>
 				</div>
 			</div>
 		</>

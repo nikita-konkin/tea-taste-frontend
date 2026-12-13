@@ -9,6 +9,7 @@ import TeaFormStage2 from './TeaFormStage2.jsx';
 import Login from './Login.jsx';
 import Registration from './Registration.jsx';
 import Profile from './Profile.jsx';
+import AccountDelete from './AccountDelete.jsx';
 import Forms from './Forms.jsx';
 import PublicForm from './PublicForm.jsx';
 import Landing from './Landing.jsx';
@@ -50,37 +51,30 @@ function App() {
 function AppContent({ navigate, navigateTo }) {
   const { openPopup } = usePopup();
   const { updateAromasByIdCxt, updateTastesByIdCxt, updateBrewsByIdCxt, updateMyForms,
-    updateRemovedFormById, updateRemovedBrewsByIdCxt, updateRemovedTastesByIdCxt, 
-    updateRemovedAromasByIdCxt
+    updateRemovedFormById
   } = useMyFormConext();
 
   const [loggedIn, setLoggedIn] = useState(false);
-  const localStorageLoggedIn = localStorage.getItem('loggedIn') === 'true';
+  const [authPending, setAuthPending] = useState(() => localStorage.getItem('loggedIn') === 'true');
+  const localStorageLoggedIn = loggedIn;
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-
-    if (token && localStorageLoggedIn) {
-      mainApi.handleTokenValidation(token)
-        .then(data => {
-          localStorage.setItem('loggedIn', true);
-          setLoggedIn(true)
-          // navigate(-1);
-        })
-        .catch(err => {
-          localStorage.removeItem('token');
+    localStorage.removeItem('token');
+    if (localStorage.getItem('loggedIn') === 'true') {
+      mainApi.getProfile()
+        .then(() => setLoggedIn(true))
+        .catch(() => {
           localStorage.setItem('loggedIn', false);
           setLoggedIn(false);
-        });
-    } else {
-      localStorage.removeItem('token');
-      localStorage.setItem('loggedIn', false);
-      setLoggedIn(false);
+        })
+        .finally(() => setAuthPending(false));
     }
-  // Mount only: this is the session check that decides whether the app starts logged in.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function clearLogin() {
+    localStorage.setItem('loggedIn', false);
+    setLoggedIn(false);
+  }
 
   function handleRegistration(data) {
     mainApi.handleRegistration(data.name, data.pass, data.email)
@@ -96,23 +90,22 @@ function AppContent({ navigate, navigateTo }) {
       });
   }
 
-  function handleAuthorization(data) {
+  function handleAuthorization(data, returnToDelete = false) {
     mainApi.handleAuthorization(data.email, data.password)
       .then(res => {
         if (res.ok && res.token) {
-          localStorage.setItem('token', res.token);
           localStorage.setItem('loggedIn', res.ok);
-          // document.cookie = `jwt=${res.token}; path=/; secure; HttpOnly`;
           setLoggedIn(true)
           // The one moment the saved language is applied. Signing in is a move
           // into the account, so the account's language decides where it lands;
           // reading a page is not, so no other navigation consults this. An
           // account that never chose (`''` — everyone who predates the setting)
           // stays in whatever language they were already reading.
+          const destination = returnToDelete ? '/account/delete' : '/form_1';
           if (res.language) {
-            navigateTo(localizePath('/form_1', res.language));
+            navigateTo(localizePath(destination, res.language));
           } else {
-            navigate('/form_1');
+            navigate(destination);
           }
         }
       })
@@ -128,9 +121,7 @@ function AppContent({ navigate, navigateTo }) {
     mainApi.handleLogOut()
       .catch(err => console.log(err))
       .finally(() => {
-        localStorage.setItem('loggedIn', false);
-        localStorage.removeItem('token');
-        setLoggedIn(false);
+        clearLogin();
         navigate('/sign-in');
       });
   }
@@ -293,30 +284,6 @@ function AppContent({ navigate, navigateTo }) {
       .catch(err => { console.log(err) })
   }
 
-  async function delMyBrewsById(id) {
-    await formApi.delMyBrewsById(id)
-      .then(res => {
-        updateRemovedBrewsByIdCxt(true)
-      })
-      .catch(err => { console.log(err) })
-  }
-
-  async function delMyTastesById(id) {
-    await formApi.delMyTastesById(id)
-      .then(res => {
-        updateRemovedTastesByIdCxt(true)
-      })
-      .catch(err => { console.log(err) })
-  }
-
-  async function delMyAromasById(id) {
-    await formApi.delMyAromasById(id)
-      .then(res => {
-        updateRemovedAromasByIdCxt(true)
-      })
-      .catch(err => { console.log(err) })
-  }
-
   const FormNavigateNextSatge = () => {
     navigate('/form_2')
   }
@@ -345,18 +312,19 @@ function AppContent({ navigate, navigateTo }) {
        arriving from a search landed in a wall of tasting cards with no sentence
        saying what any of it was. /blog is still the one address of the feed. */
     { path: '/', element: <Landing /> },
-    { path: '/form_1', element: <ProtectedRoute loggedIn={loggedIn} localStorageLoggedIn={localStorageLoggedIn} component={TeaFormStage1} nextStage={FormNavigateNextSatge} navigation={Navigation} getAllFromAromaDB={getAllFromAromaDB} getAllFromTasteDB={getAllFromTasteDB} /> },
-    { path: '/form_2', element: <ProtectedRoute loggedIn={loggedIn} localStorageLoggedIn={localStorageLoggedIn} component={TeaFormStage2} nextStage={FormNavigateToFormInteraction} prevStage={FormNavigatePrevSatge} navigation={Navigation} /> },
+    { path: '/form_1', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={TeaFormStage1} nextStage={FormNavigateNextSatge} navigation={Navigation} getAllFromAromaDB={getAllFromAromaDB} getAllFromTasteDB={getAllFromTasteDB} /> },
+    { path: '/form_2', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={TeaFormStage2} nextStage={FormNavigateToFormInteraction} prevStage={FormNavigatePrevSatge} navigation={Navigation} /> },
     /* Importing a recording made outside the app. Its own page rather than a
        block on stage 1: the requirements a file has to meet are several
        sentences, and the wizard's first step is already long. */
-    { path: '/voice_import', element: <ProtectedRoute loggedIn={loggedIn} localStorageLoggedIn={localStorageLoggedIn} component={VoiceImport} /> },
-    { path: '/form_submit', element: <ProtectedRoute loggedIn={loggedIn} localStorageLoggedIn={localStorageLoggedIn} component={MyFormInteraction} navigateAfterSubmit={FormNavigatePrevSatge} postFormStage1={postFormStage1} postFormStage2Aroma={postFormStage2Aroma} patchFormStage2Aroma={patchFormStage2Aroma} postFormStage2Taste={postFormStage2Taste} patchFormStage2Taste={patchFormStage2Taste} postFormStage2Brew={postFormStage2Brew} patchFormStage2Brew={patchFormStage2Brew} /> },
-    { path: '/profile', element: <ProtectedRoute loggedIn={loggedIn} localStorageLoggedIn={localStorageLoggedIn} component={Profile} handleLogout={handleLogOut} /> },
-    { path: '/admin', element: <ProtectedRoute loggedIn={loggedIn} localStorageLoggedIn={localStorageLoggedIn} component={Admin} /> },
+    { path: '/voice_import', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={VoiceImport} /> },
+    { path: '/form_submit', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={MyFormInteraction} navigateAfterSubmit={FormNavigatePrevSatge} postFormStage1={postFormStage1} postFormStage2Aroma={postFormStage2Aroma} patchFormStage2Aroma={patchFormStage2Aroma} postFormStage2Taste={postFormStage2Taste} patchFormStage2Taste={patchFormStage2Taste} postFormStage2Brew={postFormStage2Brew} patchFormStage2Brew={patchFormStage2Brew} /> },
+    { path: '/profile', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={Profile} handleLogout={handleLogOut} /> },
+    { path: '/account/delete', element: <AccountDelete onDeleted={clearLogin} /> },
+    { path: '/admin', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={Admin} /> },
     {
       path: '/my_forms',
-      element: <ProtectedRoute localStorageLoggedIn={localStorageLoggedIn}
+      element: <ProtectedRoute authPending={authPending}
         loggedIn={loggedIn}
         component={Forms}
         isMyForms={true}
@@ -367,9 +335,6 @@ function AppContent({ navigate, navigateTo }) {
         tastesById={getAllMyTastesById}
         aromasById={getAllMyAromasById}
         delFormById={delMyFormById}
-        delBrewsById={delMyBrewsById}
-        delTastesById={delMyTastesById}
-        delAromasById={delMyAromasById}
         patchFormById={patchMyFormById}
       />,
     },
