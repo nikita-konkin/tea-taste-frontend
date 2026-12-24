@@ -26,6 +26,7 @@ function SiteFooter() {
                 <Link className="sitefooter__link" to={url('/')}>{t('footer.about')}</Link>
                 <Link className="sitefooter__link" to={url('/blog')}>{t('footer.feed')}</Link>
                 <Link className="sitefooter__link" to={url('/sign-up')}>{t('footer.signup')}</Link>
+                <Link className="sitefooter__link" to={url('/privacy')}>{t('privacy.title')}</Link>
             </nav>
 
             <nav className="sitefooter__section" aria-label={t('footer.byType')}>

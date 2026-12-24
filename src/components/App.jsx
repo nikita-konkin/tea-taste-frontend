@@ -10,6 +10,7 @@ import Login from './Login.jsx';
 import Registration from './Registration.jsx';
 import Profile from './Profile.jsx';
 import AccountDelete from './AccountDelete.jsx';
+import Privacy from './Privacy.jsx';
 import Forms from './Forms.jsx';
 import PublicForm from './PublicForm.jsx';
 import Landing from './Landing.jsx';
@@ -312,6 +313,7 @@ function AppContent({ navigate, navigateTo }) {
        arriving from a search landed in a wall of tasting cards with no sentence
        saying what any of it was. /blog is still the one address of the feed. */
     { path: '/', element: <Landing /> },
+    { path: '/privacy', element: <Privacy /> },
     { path: '/form_1', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={TeaFormStage1} nextStage={FormNavigateNextSatge} navigation={Navigation} getAllFromAromaDB={getAllFromAromaDB} getAllFromTasteDB={getAllFromTasteDB} /> },
     { path: '/form_2', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={TeaFormStage2} nextStage={FormNavigateToFormInteraction} prevStage={FormNavigatePrevSatge} navigation={Navigation} /> },
     /* Importing a recording made outside the app. Its own page rather than a
