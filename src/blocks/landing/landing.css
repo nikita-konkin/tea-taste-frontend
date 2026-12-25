@@ -29,8 +29,10 @@
 	/* 44px minimum touch target, same as the card buttons. */
 	padding: 11px 18px;
 	border-radius: 10px;
+	font-family: inherit;
 	font-size: 16px;
 	text-decoration: none;
+	cursor: pointer;
 	color: #ffffff;
 	background: rgba(255, 255, 255, 0.16);
 	border: 1px solid rgba(255, 255, 255, 0.35);
