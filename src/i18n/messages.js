@@ -205,6 +205,10 @@ const ru = {
     'error.pageNotFound': 'Страница не найдена',
     'error.recordNotFound': 'Запись не найдена',
     'error.allTastings': 'Все дегустации',
+    'error.displayTitle': 'Не удалось показать страницу',
+    'error.displayText': 'На странице произошла ошибка. Перезагрузите её или вернитесь на главную.',
+    'error.reload': 'Перезагрузить страницу',
+    'error.home': 'На главную',
     // ── Profile ──────────────────────────────────────────────────────────────
     'profile.title': 'Профиль',
     'account.deleteTitle': 'Удалить аккаунт',
@@ -712,6 +716,10 @@ const en = {
     'error.pageNotFound': 'Page not found',
     'error.recordNotFound': 'Tasting not found',
     'error.allTastings': 'All tastings',
+    'error.displayTitle': 'This page could not be shown',
+    'error.displayText': 'Something went wrong on this page. Reload it or go back to the home page.',
+    'error.reload': 'Reload the page',
+    'error.home': 'Go to the home page',
     // ── Profile ──────────────────────────────────────────────────────────────
     'profile.title': 'Profile',
     'account.deleteTitle': 'Delete account',
@@ -1209,6 +1217,10 @@ const zh = {
     'error.pageNotFound': '未找到页面',
     'error.recordNotFound': '未找到记录',
     'error.allTastings': '全部记录',
+    'error.displayTitle': '无法显示此页面',
+    'error.displayText': '页面出现错误。请重新加载，或返回首页。',
+    'error.reload': '重新加载页面',
+    'error.home': '返回首页',
     // ── Profile ──────────────────────────────────────────────────────────────
     'profile.title': '个人资料',
     'account.deleteTitle': '删除账户',

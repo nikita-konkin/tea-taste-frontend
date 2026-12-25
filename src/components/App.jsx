@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import ProtectedRoute from "./ProtectedRoute";
+import ErrorBoundary from './ErrorBoundary.jsx';
 import { mainApi } from "../utils/MainAPI.jsx";
 import { formApi } from "../utils/FormAPI.jsx";
 import TeaFormStage1 from './TeaFormStage1.jsx';
@@ -37,15 +38,17 @@ function App() {
   const navigateTo = useNavigate();
 
   return (
-    <PopupProvider>
-      <MyFormConextProvider>
+    <ErrorBoundary>
+      <PopupProvider>
+        <MyFormConextProvider>
 
-        <AppContent navigate={navigate} navigateTo={navigateTo} />
-        <PopupMsg />
-        <PageCount />
+          <AppContent navigate={navigate} navigateTo={navigateTo} />
+          <PopupMsg />
+          <PageCount />
 
-      </MyFormConextProvider>
-    </PopupProvider>
+        </MyFormConextProvider>
+      </PopupProvider>
+    </ErrorBoundary>
   );
 }
 
