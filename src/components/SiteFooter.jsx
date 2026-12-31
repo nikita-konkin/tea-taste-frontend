@@ -25,6 +25,7 @@ function SiteFooter() {
                 <span className="sitefooter__title">{t('site.name')}</span>
                 <Link className="sitefooter__link" to={url('/')}>{t('footer.about')}</Link>
                 <Link className="sitefooter__link" to={url('/blog')}>{t('footer.feed')}</Link>
+                <Link className="sitefooter__link" to={url('/map')}>{t('nav.map')}</Link>
                 <Link className="sitefooter__link" to={url('/sign-up')}>{t('footer.signup')}</Link>
                 <Link className="sitefooter__link" to={url('/privacy')}>{t('privacy.title')}</Link>
             </nav>

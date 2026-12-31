@@ -45,6 +45,7 @@ function Landing() {
                         <Link className="landing__cta landing__cta_ghost" to={url('/sign-up')}>
                             {t('landing.startDiary')}
                         </Link>
+                        <Link className="landing__cta landing__cta_ghost" to={url('/map')}>{t('landing.openMap')}</Link>
                     </div>
 
                     <h2 className="landing__subtitle">{t('landing.howItWorks')}</h2>

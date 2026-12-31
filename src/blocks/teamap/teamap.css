@@ -1,0 +1,350 @@
+/* The map of tea birthplaces. Wider than the other pages, because a map needs
+   the room; the card sits beside it when there is space and below it otherwise. */
+.teamap {
+	box-sizing: border-box;
+	width: 90%;
+	max-width: 1080px;
+	color: #ffffff;
+}
+
+.teamap a {
+	color: #d8f5cc;
+}
+
+.teamap__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 10px 0;
+}
+
+.teamap__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+	/* 44px minimum touch target, same as the card buttons. */
+	min-height: 44px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	font-family: inherit;
+	font-size: 14px;
+	cursor: pointer;
+	color: #ffffff;
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.teamap__chip:hover {
+	background: rgba(255, 255, 255, 0.2);
+}
+
+.teamap__chip[aria-pressed="true"] {
+	color: #1d3d32;
+	background: #d8f5cc;
+	border-color: #d8f5cc;
+}
+
+.teamap__chip_type[aria-pressed="true"] {
+	color: #ffffff;
+	background: rgba(255, 255, 255, 0.16);
+	border-color: rgba(255, 255, 255, 0.45);
+}
+
+.teamap__chip_type[aria-pressed="false"] {
+	color: #ffffffa0;
+	text-decoration: line-through;
+}
+
+.teamap__chip:focus-visible,
+.teamap__zoom button:focus-visible,
+.teamap__list button:focus-visible {
+	outline: 2px solid #d8f5cc;
+	outline-offset: 2px;
+}
+
+.teamap__key {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	font-size: 13px;
+	line-height: 1;
+	color: var(--ink);
+	background: var(--tea);
+}
+
+.teamap__key_zelenyy-chay, .teamap__pin_zelenyy-chay { --tea: #3f8f3a; --ink: #ffffff; }
+.teamap__key_belyy-chay, .teamap__pin_belyy-chay { --tea: #f6f1e4; --ink: #3b372c; }
+.teamap__key_zheltyy-chay, .teamap__pin_zheltyy-chay { --tea: #e3b21c; --ink: #2b2100; }
+.teamap__key_ulun, .teamap__pin_ulun { --tea: #2b74a6; --ink: #ffffff; }
+.teamap__key_krasnyy-chay, .teamap__pin_krasnyy-chay { --tea: #b8372c; --ink: #ffffff; }
+.teamap__key_chernyy-chay, .teamap__pin_chernyy-chay { --tea: #33302d; --ink: #ffffff; }
+.teamap__key_puer, .teamap__pin_puer { --tea: #8a5a34; --ink: #ffffff; }
+
+.teamap__board {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 14px;
+}
+
+.teamap__frame {
+	position: relative;
+	height: 430px;
+	overflow: hidden;
+	background: #b9d3da;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* On the overview one finger still scrolls the page; once the reader is looking
+   at a part of the map, the finger moves the map instead. */
+.teamap__view {
+	display: block;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.teamap__view_free {
+	touch-action: none;
+}
+
+.teamap__province,
+.teamap__neighbour,
+.teamap__river {
+	vector-effect: non-scaling-stroke;
+}
+
+.teamap__province {
+	fill: #e4eddb;
+	stroke: #a9bf9f;
+	stroke-width: 0.8;
+}
+
+.teamap__neighbour {
+	fill: #dfe1dc;
+	stroke: #c3c8c1;
+	stroke-width: 0.8;
+}
+
+.teamap__river {
+	fill: none;
+	stroke: #8fb9c9;
+	stroke-width: 1.2;
+}
+
+.teamap__region {
+	font-size: 11px;
+	letter-spacing: 0.4px;
+	fill: #5c6f5f;
+	text-anchor: middle;
+}
+
+.teamap__lead {
+	stroke: #1d3d32;
+	stroke-opacity: 0.6;
+}
+
+.teamap__spot {
+	fill: #1d3d32;
+}
+
+.teamap__pin {
+	cursor: pointer;
+	outline: none;
+}
+
+.teamap__touch {
+	fill: transparent;
+}
+
+.teamap__disc {
+	fill: var(--tea);
+	stroke: #ffffff;
+	stroke-width: 1.5;
+}
+
+.teamap__pin_belyy-chay .teamap__disc {
+	stroke: #8d8673;
+}
+
+.teamap__pin_disputed .teamap__disc {
+	fill: #ffffff;
+	stroke: var(--tea);
+	stroke-width: 2;
+	stroke-dasharray: 3.5 2.5;
+}
+
+.teamap__pin[aria-pressed="true"] .teamap__disc {
+	stroke: #14281f;
+	stroke-width: 3;
+	stroke-dasharray: none;
+}
+
+.teamap__pin:focus-visible .teamap__touch {
+	stroke: #14281f;
+	stroke-width: 2;
+}
+
+.teamap__glyph {
+	fill: var(--ink);
+	text-anchor: middle;
+	pointer-events: none;
+}
+
+.teamap__pin_disputed .teamap__glyph {
+	fill: #1d3d32;
+}
+
+.teamap__label {
+	font-size: 12px;
+	font-weight: 700;
+	fill: #14281f;
+	stroke: #f2f7ed;
+	stroke-width: 3px;
+	stroke-linejoin: round;
+	paint-order: stroke;
+	pointer-events: none;
+}
+
+.teamap__zoom {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	display: flex;
+	gap: 8px;
+}
+
+.teamap__zoom button {
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	font-family: inherit;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+	color: #1d3d32;
+	background: #ffffff;
+	border: 1px solid #a9bf9f;
+	border-radius: 12px;
+}
+
+.teamap__card {
+	box-sizing: border-box;
+	padding: 16px;
+	background: rgba(255, 255, 255, 0.1);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 14px;
+}
+
+.teamap__name {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.teamap__original {
+	margin: 4px 0 0 0;
+	color: #ffffffc0;
+}
+
+.teamap__facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 14px;
+	margin: 14px 0;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+.teamap__facts dt {
+	color: #ffffffb0;
+}
+
+.teamap__facts dd {
+	margin: 0;
+}
+
+.teamap__story {
+	margin: 0 0 14px 0;
+	font-size: 16px;
+	line-height: 1.55;
+}
+
+.teamap__note {
+	max-width: 720px;
+	margin: 12px 0 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #ffffffc0;
+}
+
+.teamap__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+	gap: 4px 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.teamap__list li {
+	padding: 4px 0 10px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.teamap__list button {
+	display: block;
+	min-height: 36px;
+	padding: 0;
+	font-family: inherit;
+	font-size: 16px;
+	text-align: left;
+	cursor: pointer;
+	color: #d8f5cc;
+	background: none;
+	border: 0;
+}
+
+.teamap__list button:hover {
+	text-decoration: underline;
+}
+
+.teamap__list span {
+	font-size: 14px;
+	line-height: 1.4;
+	color: #ffffffc0;
+}
+
+@media (max-width: 600px) {
+	.teamap__row {
+		flex-wrap: nowrap;
+		margin-right: -5vw;
+		padding-right: 5vw;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.teamap__row::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@media (min-width: 900px) {
+	.teamap__board {
+		grid-template-columns: minmax(0, 1fr) 320px;
+		align-items: start;
+	}
+
+	.teamap__frame {
+		height: 540px;
+	}
+}
