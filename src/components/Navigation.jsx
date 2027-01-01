@@ -60,6 +60,12 @@ const ICONS = {
 			<path d="M12 6.5v13" />
 		</NavIcon>
 	),
+	pin: (
+		<NavIcon>
+			<path d="M12 21c-4.5-5-6.5-8.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 3-2 6.2-6.5 11.2z" />
+			<circle cx="12" cy="9.8" r="2.3" />
+		</NavIcon>
+	),
 	user: (
 		<NavIcon>
 			<circle cx="12" cy="8" r="3.5" />
@@ -103,6 +109,7 @@ const MENU_SECTIONS = [
 		links: [
 			{ to: '/my_forms', icon: 'bowl', label: 'nav.myForms' },
 			{ to: '/blog', icon: 'book', label: 'nav.feed' },
+			{ to: '/map', icon: 'pin', label: 'nav.map' },
 		],
 	},
 	{
