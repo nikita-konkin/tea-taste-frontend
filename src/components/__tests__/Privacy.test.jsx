@@ -19,7 +19,7 @@ test.each([
     global.fetch = async () => ({ ok: false, status: 401, json: async () => ({}) });
     render(<MemoryRouter initialEntries={[`${prefix}/privacy`]}><App /></MemoryRouter>);
 
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: dataTitle })).toBeInTheDocument();
     expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: title }))
         .toHaveAttribute('href', `${prefix}/privacy`);
@@ -28,7 +28,7 @@ test.each([
     expect(link).toHaveAttribute('href', `${prefix}/account/delete`);
     fireEvent.click(link);
 
-    expect(screen.getByRole('heading', { level: 1, name: deleteTitle })).toHaveTextContent(deleteTitle);
+    expect(await screen.findByRole('heading', { level: 1, name: deleteTitle })).toHaveTextContent(deleteTitle);
     expect(await screen.findByRole('link', { name: signIn }))
         .toHaveAttribute('href', `${prefix}/sign-in?returnTo=account-delete`);
 });
@@ -37,17 +37,17 @@ test.each([
     ['', 'Политика конфиденциальности'],
     ['/en', 'Privacy policy'],
     ['/zh', '隐私政策'],
-])('The privacy page at %s/privacy names the speech recognition provider', (prefix, title) => {
+])('The privacy page at %s/privacy names the speech recognition provider', async (prefix, title) => {
     global.fetch = async () => ({ ok: false, status: 401, json: async () => ({}) });
     render(<MemoryRouter initialEntries={[`${prefix}/privacy`]}><App /></MemoryRouter>);
 
-    expect(within(screen.getByRole('main')).getByText(/Yandex SpeechKit/)).toBeInTheDocument();
+    expect(within(await screen.findByRole('main')).getByText(/Yandex SpeechKit/)).toBeInTheDocument();
 });
 
-test.each([[''], ['/en'], ['/zh']])('The privacy page at %s/privacy offers a contact email', (prefix) => {
+test.each([[''], ['/en'], ['/zh']])('The privacy page at %s/privacy offers a contact email', async (prefix) => {
     global.fetch = async () => ({ ok: false, status: 401, json: async () => ({}) });
     render(<MemoryRouter initialEntries={[`${prefix}/privacy`]}><App /></MemoryRouter>);
 
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'niki-konkin@yandex.ru' }))
+    expect(within(await screen.findByRole('main')).getByRole('link', { name: 'niki-konkin@yandex.ru' }))
         .toHaveAttribute('href', 'mailto:niki-konkin@yandex.ru');
 });
