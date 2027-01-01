@@ -4,7 +4,7 @@ import React, {
 import { Link } from 'react-router-dom';
 import { LOCALE_TAG, useT } from '../i18n/index.js';
 import {
-    fitted, placed, projected, spread, zoomed,
+    DETAIL, fitted, gathered, placed, projected, spread, zoomed,
 } from '../utils/mapLayout.js';
 import outline from '../utils/mapOutline.json';
 import { teaPlaces } from '../utils/teaPlaces.js';
@@ -27,14 +27,39 @@ const TYPES = [
 const GLYPH = Object.fromEntries(TYPES);
 
 // [west, south, east, north]
+const WORLD = 'map.regionWorld';
 const REGIONS = [
-    ['map.regionAll', [99, 21.8, 122.6, 35.2]],
+    [WORLD, [30, -18, 142, 46]],
+    ['map.regionChina', [99, 21.8, 122.6, 35.2]],
     ['map.regionFujian', [116.2, 24.4, 120.8, 28.2]],
-    ['map.regionTaiwan', [119.6, 22.6, 122.4, 25.6]],
     ['map.regionEast', [115.4, 29.2, 121, 32]],
     ['map.regionSouthwest', [99, 23.2, 110.4, 31]],
+    ['map.regionTaiwan', [119.6, 22.6, 122.4, 25.6]],
+    ['map.regionJapan', [126.4, 33.4, 139.4, 36.6]],
+    ['map.regionIndia', [75, 6, 97, 28.5]],
+    ['map.regionSoutheast', [99, -8, 112, 22.5]],
+    ['map.regionBlackSea', [38, 36, 51.5, 44.8]],
+    ['map.regionAfrica', [33, -17, 39.5, 0.5]],
 ];
 const BOUNDS = Object.fromEntries(REGIONS);
+// The part of the map that opens for the teas of each country.
+const HOME = {
+    china: 'map.regionChina',
+    taiwan: 'map.regionTaiwan',
+    japan: 'map.regionJapan',
+    korea: 'map.regionJapan',
+    india: 'map.regionIndia',
+    srilanka: 'map.regionIndia',
+    nepal: 'map.regionIndia',
+    vietnam: 'map.regionSoutheast',
+    indonesia: 'map.regionSoutheast',
+    georgia: 'map.regionBlackSea',
+    russia: 'map.regionBlackSea',
+    turkey: 'map.regionBlackSea',
+    iran: 'map.regionBlackSea',
+    kenya: 'map.regionAfrica',
+    malawi: 'map.regionAfrica',
+};
 const CERTAINTY = { confirmed: 'map.confirmed', likely: 'map.likely', disputed: 'map.disputed' };
 const NARROW = 520;
 
@@ -87,11 +112,13 @@ function MapView({
     const fingers = useRef(new Map());
     const dragged = useRef(false);
     const narrow = size[0] < NARROW;
-    const radius = narrow ? 9 : 12;
     const frame = useMemo(
-        () => (region ? fitted(BOUNDS[region], size, region === 'map.regionAll' ? 20 : 48) : moved),
+        () => (region ? fitted(BOUNDS[region], size, region === WORLD || region === 'map.regionChina' ? 20 : 48) : moved),
         [region, size, moved],
     );
+    const groups = useMemo(() => gathered(teas, frame.scale), [teas, frame.scale]);
+    const far = groups.some((group) => group.teas.length > 1);
+    const radius = (narrow ? 9 : 12) + (far ? 2 : 0);
 
     useLayoutEffect(() => {
         const measured = () => {
@@ -113,24 +140,29 @@ function MapView({
         onRegion('');
     }, [onRegion]);
 
-    const pins = useMemo(() => spread(teas.map((tea) => {
-        const [x, y] = projected(tea.longitude, tea.latitude);
-        return { tea, x: x * frame.scale + frame.x, y: y * frame.scale + frame.y };
-    }).filter(({ x, y }) => x > 0 && y > 0 && x < size[0] && y < size[1]), 2 * radius + 3, size), [teas, frame, size, radius]);
+    const pins = useMemo(() => spread(groups.map((group) => {
+        const [x, y] = projected(group.longitude, group.latitude);
+        return {
+            ...group,
+            name: group.teas.length > 1 ? t(`map.country.${group.id}`) : group.teas[0][locale].name,
+            x: x * frame.scale + frame.x,
+            y: y * frame.scale + frame.y,
+        };
+    }).filter(({ x, y }) => x > 0 && y > 0 && x < size[0] && y < size[1]), 2 * radius + 3, size), [groups, frame, size, radius, t, locale]);
 
     const names = useMemo(() => {
-        const ordered = [...pins].sort((one, two) => (two.tea.id === chosen) - (one.tea.id === chosen));
-        const provinces = outline.provinces.filter((province) => province[locale]).map((province) => {
+        const ordered = [...pins].sort((one, two) => (two.id === chosen) - (one.id === chosen));
+        const provinces = outline.provinces.filter((province) => !far && province[locale]).map((province) => {
             const [x, y] = projected(province.longitude, province.latitude);
             return { text: province[locale], x: x * frame.scale + frame.x, y: y * frame.scale + frame.y };
         });
         const shifts = [0, 16, -16, 32, -32];
         const spots = placed([
-            ...ordered.map(({ tea, x, y }) => {
-                const width = written(tea[locale].name, 12) + 6;
+            ...ordered.map(({ id, name, x, y }) => {
+                const width = written(name, 12) + 6;
                 const side = radius + 4;
                 return {
-                    id: tea.id,
+                    id,
                     options: [
                         [x + side, y - 9, x + side + width, y + 8],
                         [x - side - width, y - 9, x - side, y + 8],
@@ -151,20 +183,20 @@ function MapView({
             [size[0] - 124, size[1] - 68, size[0], size[1]],
         ], size);
         return {
-            teas: pins.filter(({ tea }) => spots[tea.id] !== undefined).map(({ tea, x, y }) => ({
-                id: tea.id,
-                text: tea[locale].name,
+            teas: pins.filter(({ id }) => spots[id] !== undefined).map(({ id, name, x, y }) => ({
+                id,
+                text: name,
                 ...[
                     { x: x + radius + 6, y: y + 4, anchor: 'start' },
                     { x: x - radius - 6, y: y + 4, anchor: 'end' },
                     { x, y: y - radius - 8, anchor: 'middle' },
                     { x, y: y + radius + 16, anchor: 'middle' },
-                ][spots[tea.id]],
+                ][spots[id]],
             })),
             provinces: provinces.filter(({ text }) => spots[text] !== undefined)
                 .map((province) => ({ ...province, y: province.y + shifts[spots[province.text]] + 4 })),
         };
-    }, [pins, chosen, locale, frame, size, radius]);
+    }, [pins, chosen, locale, frame, size, radius, far]);
 
     const pressed = (event) => {
         if (fingers.current.size === 0) dragged.current = false;
@@ -198,37 +230,44 @@ function MapView({
     return (
         <div className="teamap__frame">
             <svg ref={box} role="group" aria-label={t('map.label')}
-                className={region === 'map.regionAll' ? 'teamap__view' : 'teamap__view teamap__view_free'}
+                className={region === WORLD ? 'teamap__view' : 'teamap__view teamap__view_free'}
                 onPointerDown={pressed} onPointerMove={slid}
                 onPointerUp={released} onPointerCancel={released}>
-                <g transform={`translate(${frame.x} ${frame.y}) scale(${frame.scale})`}><Outline /></g>
+                <g transform={`translate(${frame.x} ${frame.y}) scale(${frame.scale / DETAIL})`}><Outline /></g>
                 <g aria-hidden="true">
                     {names.provinces.map(({ text, x, y }) => (
                         <text key={text} className="teamap__region" x={x} y={y}>{text}</text>
                     ))}
                     {pins.filter(({ x, y, trueX, trueY }) => Math.hypot(x - trueX, y - trueY) > 4)
-                        .map(({ tea, x, y, trueX, trueY }) => (
-                            <g key={tea.id}>
+                        .map(({ id, x, y, trueX, trueY }) => (
+                            <g key={id}>
                                 <line className="teamap__lead" x1={trueX} y1={trueY} x2={x} y2={y} />
                                 <circle className="teamap__spot" cx={trueX} cy={trueY} r="2.5" />
                             </g>
                         ))}
                 </g>
-                {pins.map(({ tea, x, y }) => (
-                    <g key={tea.id} role="button" tabIndex="0" aria-label={tea[locale].name}
-                        aria-pressed={tea.id === chosen}
-                        className={`teamap__pin teamap__pin_${tea.type} teamap__pin_${tea.certainty}`}
-                        onClick={() => { if (!dragged.current) onChoose(tea.id); }}
-                        onKeyDown={(event) => {
-                            if (event.key !== 'Enter' && event.key !== ' ') return;
-                            event.preventDefault();
-                            onChoose(tea.id);
-                        }}>
-                        <circle className="teamap__touch" cx={x} cy={y} r={radius + 4} />
-                        <circle className="teamap__disc" cx={x} cy={y} r={radius} />
-                        <text className="teamap__glyph" x={x} y={y} fontSize={radius} dy="0.35em">{GLYPH[tea.type]}</text>
-                    </g>
-                ))}
+                {pins.map(({ id, teas: [tea, ...others], name, x, y }) => {
+                    const opened = () => (others.length ? onRegion(HOME[tea.country]) : onChoose(tea.id));
+                    return (
+                        <g key={id} role="button" tabIndex="0"
+                            aria-label={others.length ? t('map.shared', { country: name, n: others.length + 1 }) : name}
+                            aria-pressed={others.length ? undefined : id === chosen}
+                            className={others.length ? 'teamap__pin teamap__pin_shared'
+                                : `teamap__pin teamap__pin_${tea.type} teamap__pin_${tea.certainty}`}
+                            onClick={() => { if (!dragged.current) opened(); }}
+                            onKeyDown={(event) => {
+                                if (event.key !== 'Enter' && event.key !== ' ') return;
+                                event.preventDefault();
+                                opened();
+                            }}>
+                            <circle className="teamap__touch" cx={x} cy={y} r={radius + 4} />
+                            <circle className="teamap__disc" cx={x} cy={y} r={radius} />
+                            <text className="teamap__glyph" x={x} y={y} fontSize={radius} dy="0.35em">
+                                {others.length ? others.length + 1 : GLYPH[tea.type]}
+                            </text>
+                        </g>
+                    );
+                })}
                 <g aria-hidden="true">
                     {names.teas.map(({ id, text, x, y, anchor }) => (
                         <text key={id} className="teamap__label" x={x} y={y} textAnchor={anchor}>{text}</text>
@@ -243,12 +282,12 @@ function MapView({
     );
 }
 
-/** The public page that shows where famous teas of China and Taiwan were created. */
+/** The public page that shows where famous teas were created. */
 function TeaMap() {
     const { t, locale } = useT();
     const [chosen, setChosen] = useState('da-hong-pao');
     const [hidden, setHidden] = useState([]);
-    const [region, setRegion] = useState('map.regionAll');
+    const [region, setRegion] = useState(WORLD);
     const teas = useMemo(() => teaPlaces.filter((tea) => !hidden.includes(tea.type)), [hidden]);
     const toggled = (type) => setHidden((types) => (
         types.includes(type) ? types.filter((other) => other !== type) : [...types, type]
@@ -256,7 +295,7 @@ function TeaMap() {
     const found = (tea) => {
         setChosen(tea.id);
         setHidden((types) => types.filter((type) => type !== tea.type));
-        setRegion('map.regionAll');
+        setRegion(HOME[tea.country]);
         document.getElementById('teamap').scrollIntoView?.({ behavior: 'smooth' });
     };
 

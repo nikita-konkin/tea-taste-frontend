@@ -1,4 +1,6 @@
-import { fitted, placed, projected, spread, zoomed } from '../mapLayout.js';
+import {
+    fitted, gathered, placed, projected, spread, zoomed,
+} from '../mapLayout.js';
 
 const distance = (one, two) => Math.hypot(one.x - two.x, one.y - two.y);
 
@@ -41,4 +43,20 @@ test('A name is not written over another name', () => {
 
 test('A name without free space is not written', () => {
     expect(placed([{ id: 'one', options: [[10, 10, 60, 25]] }], [[0, 0, 200, 100]], [200, 100])).toEqual({});
+});
+
+const assam = { id: 'assam', country: 'india', longitude: 95.1, latitude: 27.5 };
+const nilgiri = { id: 'nilgiri', country: 'india', longitude: 76.7, latitude: 11.3 };
+const uva = { id: 'uva', country: 'srilanka', longitude: 81.1, latitude: 6.9 };
+
+test('A view from far away does not show two pins for one country', () => {
+    expect(gathered([assam, uva, nilgiri], 5.3).map(({ id }) => id)).toEqual(['india', 'uva']);
+});
+
+test('A shared pin does not stand away from its teas', () => {
+    expect(gathered([assam, nilgiri], 5.3)[0].longitude).toBeCloseTo(85.9, 6);
+});
+
+test('A close view does not hide a tea behind its country', () => {
+    expect(gathered([assam, uva, nilgiri], 31).map(({ id }) => id)).toEqual(['assam', 'uva', 'nilgiri']);
 });

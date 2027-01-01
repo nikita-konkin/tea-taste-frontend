@@ -1,9 +1,10 @@
 import { teaPlaces } from '../teaPlaces.js';
 import { teaTypeSlugs } from '../teaTypes.js';
 import { LOCALES } from '../../i18n/index.js';
+import messages from '../../i18n/messages.js';
 
 test('No two teas share an address', () => {
-    expect(new Set(teaPlaces.map((tea) => tea.id)).size).toBe(30);
+    expect(new Set(teaPlaces.map((tea) => tea.id)).size).toBe(teaPlaces.length);
 });
 
 test('No tea has a type the site does not know', () => {
@@ -11,9 +12,16 @@ test('No tea has a type the site does not know', () => {
     expect(teaPlaces.filter((tea) => !slugs.includes(tea.type))).toEqual([]);
 });
 
-test('No tea lies outside China and Taiwan', () => {
-    expect(teaPlaces.filter((tea) => tea.latitude < 18 || tea.latitude > 54
-        || tea.longitude < 73 || tea.longitude > 135)).toEqual([]);
+test.each([
+    ['china', 24], ['taiwan', 6], ['japan', 5], ['india', 3], ['vietnam', 2], ['srilanka', 1], ['nepal', 1],
+    ['korea', 1], ['indonesia', 1], ['georgia', 1], ['russia', 1], ['turkey', 1], ['iran', 1], ['kenya', 1], ['malawi', 1],
+])('No tea of %s is missing', (country, count) => {
+    expect(teaPlaces.filter((tea) => tea.country === country)).toHaveLength(count);
+});
+
+test('No country lacks a name in any language', () => {
+    expect(teaPlaces.flatMap(({ country }) => LOCALES.filter((locale) => !messages[locale][`map.country.${country}`])))
+        .toEqual([]);
 });
 
 test('No tea lacks a name, a date, a place or a story in any language', () => {
