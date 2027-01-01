@@ -2,11 +2,13 @@
 // and names share a crowded one.
 //
 // A frame is { scale, x, y }: map units times `scale`, moved by `x` and `y`, are
-// pixels. mapOutline.json is drawn in the same map units, so `projected` must
-// not change without redrawing it.
+// pixels. mapOutline.json is drawn in map units too, DETAIL steps to each, so
+// `projected` must not change without redrawing it.
+export const DETAIL = 200;
 const SHRINK = Math.cos((28 * Math.PI) / 180);
 const CLOSEST = 600;
-const FARTHEST = 10;
+const FARTHEST = 2;
+const GATHERED = 9;
 
 export const projected = (longitude, latitude) => [(longitude - 97) * SHRINK, 37 - latitude];
 
@@ -29,6 +31,20 @@ export const zoomed = (frame, factor, [x, y]) => {
     const scale = Math.min(CLOSEST, Math.max(FARTHEST, frame.scale * factor));
     const ratio = scale / frame.scale;
     return { scale, x: x - (x - frame.x) * ratio, y: y - (y - frame.y) * ratio };
+};
+
+// Seen from far away, the teas of one country share one pin in the middle of
+// them; a country with a single tea keeps that tea. Close up, every tea has its
+// own pin.
+export const gathered = (teas, scale) => {
+    const alone = (tea) => ({ id: tea.id, teas: [tea], longitude: tea.longitude, latitude: tea.latitude });
+    if (scale >= GATHERED) return teas.map(alone);
+    return [...new Set(teas.map(({ country }) => country))].map((country) => {
+        const group = teas.filter((tea) => tea.country === country);
+        const middle = (side) => group.reduce((sum, tea) => sum + tea[side], 0) / group.length;
+        return group.length === 1 ? alone(group[0])
+            : { id: country, teas: group, longitude: middle('longitude'), latitude: middle('latitude') };
+    });
 };
 
 // Pushes pins apart until their centres are `gap` pixels from each other. The

@@ -83,6 +83,7 @@
 .teamap__key_krasnyy-chay, .teamap__pin_krasnyy-chay { --tea: #b8372c; --ink: #ffffff; }
 .teamap__key_chernyy-chay, .teamap__pin_chernyy-chay { --tea: #33302d; --ink: #ffffff; }
 .teamap__key_puer, .teamap__pin_puer { --tea: #8a5a34; --ink: #ffffff; }
+.teamap__pin_shared { --tea: #1d5c41; --ink: #ffffff; }
 
 .teamap__board {
 	display: grid;
