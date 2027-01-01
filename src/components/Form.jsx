@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, {
+    Suspense, lazy, useEffect, useRef,
+} from 'react';
 import { Link } from 'react-router-dom';
 import FormButton from './FormButton.jsx';
-import FormEdit from './FormEdit.jsx';
 import { RaitingPial } from './TeaRaiting.jsx';
 import TeaPhotoGallery from './TeaPhotoGallery.jsx';
 import VoicePlayer from './VoicePlayer.jsx';
@@ -17,6 +18,10 @@ import { useT } from '../i18n/index.js';
 import { translateDescriptorPath } from '../i18n/descriptors.js';
 import { translateOption } from '../i18n/options.js';
 import { v4 as uuidv4 } from 'uuid';
+
+// Only the author of a tasting opens the edit form, and it is the heaviest part
+// of the feed.
+const FormEdit = lazy(() => import('./FormEdit.jsx'));
 
 function Form({
     formData,
@@ -338,10 +343,12 @@ function Form({
                         onClick={(e) => {
                             e.preventDefault();
                             openPopup(
-                                <FormEdit
-                                    formData={formData}
-                                    patchFormById={patchFormById}
-                                />
+                                <Suspense fallback={<p role="status">{t('tasting.loading')}</p>}>
+                                    <FormEdit
+                                        formData={formData}
+                                        patchFormById={patchFormById}
+                                    />
+                                </Suspense>
                             );
                         }}
                     />

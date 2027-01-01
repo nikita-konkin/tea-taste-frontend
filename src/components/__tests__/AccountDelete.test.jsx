@@ -66,7 +66,7 @@ test('An email login started from the deletion page returns to that page.', asyn
     json: async () => ({ ok: true, token: 'example', language: 'en' }),
   });
   render(<MemoryRouter initialEntries={['/en/sign-in?returnTo=account-delete']}><App /></MemoryRouter>);
-  fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'river@example.com' } });
+  fireEvent.change(await screen.findByPlaceholderText('Email'), { target: { value: 'river@example.com' } });
   fireEvent.change(screen.getByPlaceholderText('Password'), { target: { value: 'Notch!724' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(await screen.findByRole('heading', { name: 'Delete account' })).toBeInTheDocument();

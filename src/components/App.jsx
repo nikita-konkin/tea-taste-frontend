@@ -4,32 +4,36 @@ import ProtectedRoute from "./ProtectedRoute";
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { mainApi } from "../utils/MainAPI.jsx";
 import { formApi } from "../utils/FormAPI.jsx";
-import TeaFormStage1 from './TeaFormStage1.jsx';
-import VoiceImport from './VoiceImport.jsx';
-import TeaFormStage2 from './TeaFormStage2.jsx';
-import Login from './Login.jsx';
-import Registration from './Registration.jsx';
-import Profile from './Profile.jsx';
-import AccountDelete from './AccountDelete.jsx';
-import Privacy from './Privacy.jsx';
-import Forms from './Forms.jsx';
-import PublicForm from './PublicForm.jsx';
 import Landing from './Landing.jsx';
 import { LOCALES, LOCALE_PREFIX, localizePath, useLocalizedNavigate } from '../i18n/index.js';
-import ResetPassword from './ResetPassword.jsx';
-import VkAuthDone from './VkAuthDone.jsx';
-import Admin from './Admin.jsx';
-import MyFormInteraction from './MyFormInteraction.jsx';
 import Navigation from './Navigation.jsx';
+import Header from './Header.jsx';
 // import Blog from './Blog.jsx';
 import PopupMsg from './Popup.jsx';
 import PageCount from './PageCount.jsx';
 import { PopupProvider, usePopup } from './PopupContext.jsx';
 import { MyFormConextProvider, useMyFormConext } from './MyFormConext.jsx';
 
-// The outline of China weighs more than the rest of the app's data, so only a
-// reader who opens the map downloads it.
+// A reader downloads a page when they open it, so the front page does not wait
+// for the form controls that only a writer needs.
+const AccountDelete = lazy(() => import('./AccountDelete.jsx'));
+const Admin = lazy(() => import('./Admin.jsx'));
+const Forms = lazy(() => import('./Forms.jsx'));
+const Login = lazy(() => import('./Login.jsx'));
+const Privacy = lazy(() => import('./Privacy.jsx'));
+const Profile = lazy(() => import('./Profile.jsx'));
+const PublicForm = lazy(() => import('./PublicForm.jsx'));
+const Registration = lazy(() => import('./Registration.jsx'));
+const ResetPassword = lazy(() => import('./ResetPassword.jsx'));
 const TeaMap = lazy(() => import('./TeaMap.jsx'));
+const VkAuthDone = lazy(() => import('./VkAuthDone.jsx'));
+
+// The steps of writing a tasting arrive together. If each came on its own, an
+// update of the site between two steps would leave the writer without the next.
+const TeaFormStage1 = lazy(() => import(/* webpackChunkName: "writing" */ './TeaFormStage1.jsx'));
+const TeaFormStage2 = lazy(() => import(/* webpackChunkName: "writing" */ './TeaFormStage2.jsx'));
+const MyFormInteraction = lazy(() => import(/* webpackChunkName: "writing" */ './MyFormInteraction.jsx'));
+const VoiceImport = lazy(() => import(/* webpackChunkName: "writing" */ './VoiceImport.jsx'));
 
 function App() {
 
@@ -321,7 +325,7 @@ function AppContent({ navigate, navigateTo }) {
        saying what any of it was. /blog is still the one address of the feed. */
     { path: '/', element: <Landing /> },
     { path: '/privacy', element: <Privacy /> },
-    { path: '/map', element: <Suspense fallback={null}><TeaMap /></Suspense> },
+    { path: '/map', element: <TeaMap /> },
     { path: '/form_1', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={TeaFormStage1} nextStage={FormNavigateNextSatge} navigation={Navigation} getAllFromAromaDB={getAllFromAromaDB} getAllFromTasteDB={getAllFromTasteDB} /> },
     { path: '/form_2', element: <ProtectedRoute loggedIn={loggedIn} authPending={authPending} component={TeaFormStage2} nextStage={FormNavigateToFormInteraction} prevStage={FormNavigatePrevSatge} navigation={Navigation} /> },
     /* Importing a recording made outside the app. Its own page rather than a
@@ -385,14 +389,16 @@ function AppContent({ navigate, navigateTo }) {
 
   return (
     <div className="root">
-      <Routes>
-        {LOCALES.map((locale) => routes.map(({ path, element }) => {
-          // '/' under a prefix is '/en', not '/en/' — one address per page.
-          const prefix = LOCALE_PREFIX[locale];
-          const full = path === '/' ? (prefix || '/') : `${prefix}${path}`;
-          return <Route key={`${locale}:${path}`} path={full} element={element} />;
-        }))}
-      </Routes>
+      <Suspense fallback={<Header />}>
+        <Routes>
+          {LOCALES.map((locale) => routes.map(({ path, element }) => {
+            // '/' under a prefix is '/en', not '/en/' — one address per page.
+            const prefix = LOCALE_PREFIX[locale];
+            const full = path === '/' ? (prefix || '/') : `${prefix}${path}`;
+            return <Route key={`${locale}:${path}`} path={full} element={element} />;
+          }))}
+        </Routes>
+      </Suspense>
     </div>
   );
 }
