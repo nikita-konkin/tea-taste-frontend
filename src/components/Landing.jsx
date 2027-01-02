@@ -4,6 +4,7 @@ import Header from './Header.jsx';
 import PageMeta from './PageMeta.jsx';
 import SiteFooter from './SiteFooter.jsx';
 import { teaTypeSlugs, teaTypeShort } from '../utils/teaTypes.js';
+import { ANDROID_RELEASE } from '../utils/androidApp.js';
 import { useT, LOCALE_TAG } from '../i18n/index.js';
 
 // The front page.
@@ -46,6 +47,9 @@ function Landing() {
                             {t('landing.startDiary')}
                         </Link>
                         <Link className="landing__cta landing__cta_ghost" to={url('/map')}>{t('landing.openMap')}</Link>
+                        <a className="landing__cta landing__cta_ghost" href={ANDROID_RELEASE} target="_blank" rel="noopener noreferrer">
+                            {t('landing.getAndroid')}
+                        </a>
                     </div>
 
                     <h2 className="landing__subtitle">{t('landing.howItWorks')}</h2>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { teaTypeSlugs, teaTypeShort } from '../utils/teaTypes.js';
+import { ANDROID_RELEASE } from '../utils/androidApp.js';
 import { useT } from '../i18n/index.js';
 import LocaleSwitcher from './LocaleSwitcher.jsx';
 
@@ -27,6 +28,9 @@ function SiteFooter() {
                 <Link className="sitefooter__link" to={url('/blog')}>{t('footer.feed')}</Link>
                 <Link className="sitefooter__link" to={url('/map')}>{t('nav.map')}</Link>
                 <Link className="sitefooter__link" to={url('/sign-up')}>{t('footer.signup')}</Link>
+                <a className="sitefooter__link" href={ANDROID_RELEASE} target="_blank" rel="noopener noreferrer">
+                    {t('privacy.androidTitle')}
+                </a>
                 <Link className="sitefooter__link" to={url('/privacy')}>{t('privacy.title')}</Link>
             </nav>
 
