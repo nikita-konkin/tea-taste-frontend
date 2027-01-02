@@ -76,6 +76,7 @@ const ru = {
     'landing.step3': 'Прикладываете фотографии и голосовую заметку.',
     'landing.step4': 'Публикуете, если хотите, чтобы дегустацию прочитали другие.',
     'landing.openMap': 'Посмотреть, где родился чай',
+    'landing.getAndroid': 'Скачать для Android',
     'landing.byType': 'Дегустации по типу чая',
     'landing.description': 'Дневник чайных дегустаций: аромат, вкус и проливы, фото и голосовые заметки. Ведите свои записи и читайте дегустации других.',
 
@@ -644,6 +645,7 @@ const en = {
     'landing.step3': 'Add photographs and a voice note.',
     'landing.step4': 'Publish it, if you want others to read the tasting.',
     'landing.openMap': 'See where teas were born',
+    'landing.getAndroid': 'Get the Android app',
     'landing.byType': 'Tastings by tea type',
     'landing.description': 'A tea tasting journal: aroma, taste and steeps, photos and voice notes. Keep your own records and read other people’s tastings.',
 
@@ -1194,6 +1196,7 @@ const zh = {
     'landing.step3': '附上照片与语音笔记。',
     'landing.step4': '如果愿意让他人阅读，可以公开发布。',
     'landing.openMap': '看看茶诞生在哪里',
+    'landing.getAndroid': '下载 Android 应用',
     'landing.byType': '按茶类浏览记录',
     'landing.description': '品茶记录：香气、滋味与逐泡记录，照片与语音笔记。记录自己的茶，也可阅读茶友的记录。',
 

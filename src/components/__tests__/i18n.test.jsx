@@ -331,7 +331,7 @@ describe('links keep the reader in their language', () => {
     // switcher's whole job is to point out of the current language, so counting
     // its links as strays is what an earlier version of this test did — and it
     // failed on the switcher's own (correct) Russian link.
-    test('every footer navigation link carries the current prefix', () => {
+    test('every footer link within the site carries the current prefix', () => {
         render(
             <MemoryRouter initialEntries={['/zh/blog']}>
                 <SiteFooter />
@@ -345,7 +345,7 @@ describe('links keep the reader in their language', () => {
             .map((a) => a.getAttribute('href')));
 
         expect(hrefs.length).toBeGreaterThan(10);
-        expect(hrefs.filter((h) => !h.startsWith('/zh'))).toEqual([]);
+        expect(hrefs.filter((h) => !h.startsWith('/zh') && !h.startsWith('https:'))).toEqual([]);
         expect(hrefs).toContain('/zh/blog/type/puer');
         expect(hrefs).toContain('/zh/sign-up');
     });
