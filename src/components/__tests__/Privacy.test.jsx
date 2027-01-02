@@ -51,3 +51,14 @@ test.each([[''], ['/en'], ['/zh']])('The privacy page at %s/privacy offers a con
     expect(within(await screen.findByRole('main')).getByRole('link', { name: 'niki-konkin@yandex.ru' }))
         .toHaveAttribute('href', 'mailto:niki-konkin@yandex.ru');
 });
+
+test.each([
+    ['', /использует микрофон/],
+    ['/en', /uses the microphone/],
+    ['/zh', /使用麦克风/],
+])('The privacy page at %s/privacy says the Android app records voice notes', async (prefix, text) => {
+    global.fetch = async () => ({ ok: false, status: 401, json: async () => ({}) });
+    render(<MemoryRouter initialEntries={[`${prefix}/privacy`]}><App /></MemoryRouter>);
+
+    expect(within(await screen.findByRole('main')).getByText(text)).toBeInTheDocument();
+});
